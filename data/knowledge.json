@@ -1,0 +1,13 @@
+[
+  {"id": "metric_temperature", "text": "A temperatura mede o calor da máquina em graus Celsius. Um aumento sustentado acima da linha de base da máquina pode indicar atrito, problema de refrigeração ou sobrecarga."},
+  {"id": "metric_pressure", "text": "A pressão é medida em bar. Pressão fora da faixa normal de operação pode indicar vazamento, bloqueio ou falha no controle do processo."},
+  {"id": "metric_vibration", "text": "A vibração é medida em um índice simulado. Um aumento sustentado pode indicar desbalanceamento, desgaste de rolamento ou folga mecânica."},
+  {"id": "metric_energy", "text": "O consumo de energia é medido em kWh por intervalo de leitura. Consumo mais alto pode estar associado a maior carga ou a perda de eficiência do equipamento."},
+  {"id": "anomaly_definition", "text": "Uma anomalia é um período simulado em que as leituras dos sensores sobem acima da linha de base da máquina. Os rótulos são gerados junto com os dados e servem apenas para avaliação."},
+  {"id": "maintenance_policy", "text": "Uma máquina com vibração alta sustentada e temperatura em elevação deve ter prioridade de inspeção. Esta é uma regra sintética de demonstração, não uma norma de segurança industrial."},
+  {"id": "severity_levels", "text": "Eventos de manutenção têm severidade alta, média ou baixa. Alta exige inspeção imediata; média, inspeção na próxima janela de manutenção; baixa, apenas verificação de rotina."},
+  {"id": "machine_pump", "text": "Bombas costumam falhar por cavitação, desgaste de vedação e desalinhamento do eixo. Os sinais típicos são vibração e ruído acima do normal."},
+  {"id": "machine_compressor", "text": "Compressores costumam falhar por superaquecimento, vazamento de ar e desgaste de válvulas. Os sinais típicos são aumento de temperatura e de pressão."},
+  {"id": "machine_conveyor", "text": "Esteiras costumam falhar por desgaste de correia, desalinhamento e falha de rolamentos. Os sinais típicos são aumento de vibração e de consumo de energia."},
+  {"id": "dataset_note", "text": "Os dados são sintéticos e gerados em Python para experimentos de portfólio. Valores e eventos não representam máquinas reais."}
+]

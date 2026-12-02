@@ -20,13 +20,12 @@ def safe_select(sql):
     return sql
 
 
-def sql_prompt(question, context):
-    extra = f"\nContext:\n{context}\n" if context else ""
+def sql_prompt(question):
     return f"""Write one DuckDB SELECT query that answers the question. Return only the SQL, no markdown.
 If the question is about machines, put machine_id as the first column.
 
 Tables:
-{SCHEMA}{extra}
+{SCHEMA}
 Question: {question}"""
 
 
@@ -40,20 +39,21 @@ Evidence:
 
 
 def ask(question, mode="hybrid", model=MODEL, method="embeddings"):
-    """mode: 'sql' (só SQL), 'rag' (só busca vetorial) ou 'hybrid' (os dois)."""
+    """mode: 'sql' (só consulta), 'rag' (só busca por semelhança) ou 'hybrid' (os dois)."""
     docs = get_retriever(method).search(question) if mode in ("rag", "hybrid") else []
-    context = "\n".join(d["text"] for d in docs)
 
     sql, result = None, None
     if mode in ("sql", "hybrid"):
-        sql = safe_select(generate(sql_prompt(question, context), model))
+        sql = safe_select(generate(sql_prompt(question), model))
         result = query(sql)
 
-    evidence = "\n\n".join(filter(None, [
-        result.to_string(index=False) if result is not None else "",
-        context,
-    ]))
-    answer = generate(answer_prompt(question, evidence), model)
+    parts = []
+    if result is not None:
+        parts.append("Resultado da consulta SQL:\n" + result.head(30).to_string(index=False))
+    if docs:
+        parts.append("Textos recuperados:\n" + "\n".join(d["text"] for d in docs))
+
+    answer = generate(answer_prompt(question, "\n\n".join(parts)), model)
     return {"docs": docs, "sql": sql, "result": result, "answer": answer}
 
 
@@ -61,15 +61,16 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("question")
     parser.add_argument("--mode", choices=["sql", "rag", "hybrid"], default="hybrid")
+    parser.add_argument("--method", choices=["embeddings", "tfidf"], default="embeddings")
     parser.add_argument("--model", default=MODEL)
     args = parser.parse_args()
 
-    out = ask(args.question, args.mode, args.model)
+    out = ask(args.question, args.mode, args.model, args.method)
     for doc in out["docs"]:
         print(f"[doc] {doc['id']} ({doc['score']:.2f})")
     if out["sql"]:
         print(f"[sql] {out['sql']}")
-        print(out["result"].to_string(index=False))
+        print(out["result"].head(30).to_string(index=False))
     print(f"\n{out['answer']}")
 
 
